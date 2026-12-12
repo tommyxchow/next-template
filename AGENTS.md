@@ -26,17 +26,13 @@ Next.js 16.5 (App Router) + React 19 template. Deploys to Vercel (zero-config) o
 
 `src/app/` pages & layouts · `src/components/` (`ui/` = shadcn) · `src/lib/` utils & constants · `src/hooks/` (aliased as `@/hooks`). Tests colocated: `*.test.ts` (unit, node), `*.test.tsx` (integration, jsdom).
 
-## Caching (Cache Components)
+## Caching (Cache Components off)
 
-Enabled via `cacheComponents: true`. Everything is dynamic (SSR) by default — opt into caching with `"use cache"` + `cacheLife()`, and wrap async work in `<Suspense>` for PPR. Invalidate with `cacheTag()` + `revalidateTag()`/`updateTag()` (`updateTag` only works inside Server Actions). The old `revalidate`/`dynamic`/`fetchCache` route exports are build-breaking once `cacheComponents` is on — remove them rather than leaving them in place. On Cloudflare, durable cache needs the R2 binding (commented in `wrangler.jsonc` / `open-next.config.ts`); time-based and on-demand revalidation also need OpenNext's DO queue + tag cache.
+`cacheComponents` and `partialPrefetching` are off on purpose. With them on, the Cloudflare worker fails on every page that isn't a static file: Next 16.3.5 with `@opennextjs/cloudflare` 1.20.6 hung with error 1101, and Next 16.5.1 with OpenNext 1.20.20 returns 500 with "This promise was created by a request that has since ended". `next build`, `build:worker`, and `next start` all still succeed, so only a request to the worker shows it. Track [opennextjs-cloudflare#1318](https://github.com/opennextjs/opennextjs-cloudflare/pull/1318). Nothing here uses `"use cache"`, cache tags, or PPR.
 
-`cacheComponents` also enables React `<Activity>` for route-level UI state: navigating away and back no longer unmounts the previous route, so `useState`, form inputs, and scroll position persist. Dropdowns/dialogs/forms that should reset on return need explicit reset logic.
+Before turning them back on (both flags, since `partialPrefetching` requires `cacheComponents`), run `pnpm preview` on Linux or WSL, or deploy a preview, and check that `/` returns 200 and a missing path returns 404. Turning it on also makes the `revalidate`/`dynamic`/`fetchCache` route exports build errors and keeps the previous route mounted on navigation (React `<Activity>`), so state like open dialogs survives a back-navigation.
 
-## Prefetching (Partial Prefetching)
-
-`partialPrefetching: true` (requires `cacheComponents`) makes every `<Link>` prefetch one reusable App Shell per route — the route's static plus URL-independent cached content — instead of a per-link prefetch. `<Link prefetch={true}>` additionally resolves per-link runtime data (`params`, `searchParams`, full URL); only reach for it when the destination actually reads URL data, since a shell already covers static/cached content. `cookies()`/`headers()` vary per session, not per link, so they stay in the shell.
-
-Dev surfaces instant-navigation insights (dev-only, never build-breaking) when a route can't produce a useful shell — usually URL data read outside `<Suspense>`. Fix by wrapping the read in `<Suspense>` or caching it; `export const instant = false` opts a route out of the validation.
+On Cloudflare, durable cache needs the R2 binding (commented in `wrangler.jsonc` / `open-next.config.ts`); time-based and on-demand revalidation also need OpenNext's DO queue + tag cache.
 
 ## Environment
 

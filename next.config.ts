@@ -7,7 +7,6 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
   typedRoutes: true,
   reactCompiler: true,
   logging: {
@@ -16,7 +15,6 @@ const nextConfig: NextConfig = {
     },
     browserToTerminal: 'warn',
   },
-  partialPrefetching: true,
 }
 
 export default nextConfig
