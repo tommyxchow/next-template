@@ -2,6 +2,7 @@ import eslintJs from '@eslint/js'
 import nextPlugin from '@next/eslint-plugin-next'
 import prettier from 'eslint-config-prettier/flat'
 import betterTailwindcss from 'eslint-plugin-better-tailwindcss'
+import jsxA11y from 'eslint-plugin-jsx-a11y'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactYouMightNotNeedAnEffect from 'eslint-plugin-react-you-might-not-need-an-effect'
 import { defineConfig, globalIgnores } from 'eslint/config'
@@ -32,6 +33,12 @@ export default defineConfig(
   },
 
   reactHooks.configs.flat.recommended,
+
+  // Accessibility: alt text, labels, valid ARIA, keyboard access
+  {
+    files: ['**/*.{ts,tsx}'],
+    ...jsxA11y.flatConfigs.recommended,
+  },
 
   {
     files: ['**/*.{ts,tsx}'],

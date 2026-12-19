@@ -18,3 +18,8 @@ minimumReleaseAgeExclude:
   - fast-uri@3.1.6
   - js-yaml@4.3.2
   - hono@4.13.5
+# eslint-plugin-jsx-a11y 6.10.2 lists ESLint up to 9 as its peer, but its rules run on ESLint 10
+# (`pnpm lint` passes). Remove this once a release adds ESLint 10 to its peer range.
+peerDependencyRules:
+  allowedVersions:
+    'eslint-plugin-jsx-a11y>eslint': '10'
