@@ -72,3 +72,4 @@ Style `base-nova` / `neutral` / Geist (`components.json`). Components install la
 - React Compiler is on — let it handle memoization. `useMemo`/`useCallback`/`memo` remain escape hatches for effect-dependency stability or refs handed to non-compiled third-party code.
 - Class lists go through `cn` from the `cn` package (`@/lib/utils` re-exports it; new registry files import `cn` directly). Style from the theme tokens in `globals.css` (`bg-background`, `text-foreground`) rather than raw palette values.
 - `tw-animate-css` powers shadcn's animations; `motion` (import from `motion/react`) is installed for orchestration, gesture/interrupt control, and shared-element transitions. Reach for CSS first — Tailwind covers `starting:` + `transition-discrete`, view transitions, and scroll-driven animations.
+- Default picks when a need comes up and nothing is installed for it: TanStack Query for client-side server state, nuqs for URL state, sonner for toasts.
