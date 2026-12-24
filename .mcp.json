@@ -4,10 +4,6 @@
       "command": "pnpm",
       "args": ["dlx", "next-devtools-mcp@latest"]
     },
-    "chrome-devtools": {
-      "command": "pnpm",
-      "args": ["dlx", "chrome-devtools-mcp@latest", "--usageStatistics=false"]
-    },
     "shadcn": {
       "command": "pnpm",
       "args": ["dlx", "shadcn@latest", "mcp"]
