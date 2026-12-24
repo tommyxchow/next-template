@@ -6,7 +6,7 @@
     },
     "chrome-devtools": {
       "command": "pnpm",
-      "args": ["dlx", "chrome-devtools-mcp@latest"]
+      "args": ["dlx", "chrome-devtools-mcp@latest", "--usageStatistics=false"]
     },
     "shadcn": {
       "command": "pnpm",
