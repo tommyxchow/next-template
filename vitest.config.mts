@@ -6,6 +6,10 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     globals: true,
+    // Vitest only refuses a leftover `.only` in CI. `--allowOnly` lets one through while iterating.
+    allowOnly: false,
+    // A test that never calls `expect` fails
+    expect: { requireAssertions: true },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
