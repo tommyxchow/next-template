@@ -72,6 +72,7 @@ Style `base-nova` / `neutral` / Geist (`components.json`). Components install la
 
 - React Compiler is on — let it handle memoization. `useMemo`/`useCallback`/`memo` remain escape hatches for effect-dependency stability or refs handed to non-compiled third-party code.
 - Class lists go through `cn` from the `cn` package (`@/lib/utils` re-exports it; new registry files import `cn` directly). Style from the theme tokens in `globals.css` (`bg-background`, `text-foreground`) rather than raw palette values.
+- `bun lint` runs the rules in `eslint.config.mjs`. Keep `eslint`, `typescript-eslint` and the plugins installed even though nothing calls the `eslint` command: the config imports them, and the Next.js, accessibility, Tailwind and effect rules run from those packages.
 - `bun fmt` formats, using the options in `.prettierrc.json`. The two plugins listed there (import sorting and Tailwind class order) are built into Bun and not installed, so an editor that runs Prettier itself can't load them.
 - `tw-animate-css` powers shadcn's animations; `motion` (import from `motion/react`) is installed for orchestration, gesture/interrupt control, and shared-element transitions. Reach for CSS first — Tailwind covers `starting:` + `transition-discrete`, view transitions, and scroll-driven animations.
 - Default picks when a need comes up and nothing is installed for it: TanStack Query for client-side server state, nuqs for URL state, sonner for toasts.

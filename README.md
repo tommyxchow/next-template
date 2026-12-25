@@ -29,7 +29,7 @@ A tailored Next.js starter for shipping fast with AI-ready defaults. Deploys to 
 
 - [Bun](https://bun.com/) — package manager and script runner
 - [Vitest](https://vitest.dev/) — unit + integration tests
-- [ESLint](https://eslint.org/) — Next + React hooks/Compiler, type-aware TS + [`bun fmt`](https://bun.com/docs/format), which reads the Prettier config
+- [`bun lint`](https://bun.com/docs/lint) on an [ESLint](https://eslint.org/) config — Next + React hooks/Compiler, type-aware TS + [`bun fmt`](https://bun.com/docs/format), which reads the Prettier config
 
 **Infrastructure**
 
@@ -68,7 +68,7 @@ A tailored Next.js starter for shipping fast with AI-ready defaults. Deploys to 
 | `bun run deploy`       | Build and deploy to Cloudflare Workers               |
 | `bun run upload`       | Build and upload to Cloudflare Workers               |
 | `bun run cf-typegen`   | Generate types from Cloudflare bindings              |
-| `bun run lint`         | Run ESLint                                           |
+| `bun run lint`         | Lint with `bun lint`                                 |
 | `bun run typecheck`    | TypeScript type checking                             |
 | `bun run format`       | Format with `bun fmt`                                |
 | `bun run format:check` | Check formatting with `bun fmt`                      |
