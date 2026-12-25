@@ -11,6 +11,7 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "prelint": "bun -e \"const need=require('./package.json').packageManager.slice(4);if(Bun.semver.order(Bun.version,need)<0){console.error('Bun '+need+' or newer is needed, this is '+Bun.version+'. Run: bun upgrade');process.exit(1)}\"",
     "lint": "bun lint",
     "typecheck": "bun check --no-script",
     "format": "bun fmt",
