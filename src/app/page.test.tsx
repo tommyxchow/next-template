@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import HomePage from './page'
 
-// Usage: pnpm test:integration
+// Usage: bun run test:integration
 
 test('renders the page heading and description', () => {
   render(<HomePage />)

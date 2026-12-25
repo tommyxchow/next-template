@@ -18,18 +18,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
         # Reads version from packageManager in package.json when version is omitted
 
+      # Next.js, Vitest and Wrangler run on Node, not on Bun
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       # Turbopack's FileSystem cache (on by default since Next 16.3) lives here.
       # Without restoring it, every CI build starts cold.
@@ -37,13 +37,13 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .next/cache
-          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**', 'next.config.ts') }}
+          key: next-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ hashFiles('src/**', 'next.config.ts') }}
           restore-keys: |
-            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            next-${{ runner.os }}-${{ hashFiles('bun.lock') }}-
             next-${{ runner.os }}-
 
       - name: Run checks
-        run: pnpm check
+        run: bun run check
 
       - name: Build Cloudflare Worker
-        run: pnpm build:worker
+        run: bun run build:worker

@@ -1,6 +1,6 @@
 # auto-generated
-pnpm-lock.yaml
+bun.lock
 .open-next
 
-# managed by shadcn (pnpm ui:add / ui:update)
+# managed by shadcn (bun run ui:add / ui:update)
 src/components/ui/

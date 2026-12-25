@@ -12,15 +12,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ---
 
-Next.js 16.5 (App Router) + React 19 template. Deploys to Vercel (zero-config) or Cloudflare Workers via `@opennextjs/cloudflare`. Node >= 24, pnpm 11. React Compiler and typed routes are on. Deployment, setup, and the full script table live in `README.md`.
+Next.js 16.5 (App Router) + React 19 template. Deploys to Vercel (zero-config) or Cloudflare Workers via `@opennextjs/cloudflare`. Bun 1.5 installs packages and runs scripts, and Node >= 24 runs Next.js itself. React Compiler and typed routes are on. Deployment, setup, and the full script table live in `README.md`.
 
 ## Commands
 
-- `pnpm dev` / `pnpm build` / `pnpm start` — Node.js dev / build / prod server
-- `pnpm preview` / `pnpm deploy` — build + run/ship on Cloudflare Workers
-- `pnpm check` — typecheck + lint + format check + test + build (what CI runs)
-- `pnpm ui:add <name>` / `pnpm ui:update <name...>` — add / refresh shadcn components
-- `pnpm ui:diff` — report installed shadcn items against the registry
+- `bun run dev` / `bun run build` / `bun run start` — dev / build / prod server, on Node.js
+- `bun run preview` / `bun run deploy` — build + run/ship on Cloudflare Workers
+- `bun run check` — typecheck + lint + format check + test + build (what CI runs)
+- `bun run ui:add <name>` / `bun run ui:update <name...>` — add / refresh shadcn components
+- `bun run ui:diff` — report installed shadcn items against the registry
 
 ## Layout
 
@@ -30,41 +30,42 @@ Next.js 16.5 (App Router) + React 19 template. Deploys to Vercel (zero-config) o
 
 `cacheComponents` and `partialPrefetching` are off on purpose. With them on, the Cloudflare worker fails on every page that isn't a static file: Next 16.3.5 with `@opennextjs/cloudflare` 1.20.6 hung with error 1101, and Next 16.5.1 with OpenNext 1.20.20 returns 500 with "This promise was created by a request that has since ended". `next build`, `build:worker`, and `next start` all still succeed, so only a request to the worker shows it. Track [opennextjs-cloudflare#1318](https://github.com/opennextjs/opennextjs-cloudflare/pull/1318). Nothing here uses `"use cache"`, cache tags, or PPR.
 
-Before turning them back on (both flags, since `partialPrefetching` requires `cacheComponents`), run `pnpm preview` on Linux or WSL, or deploy a preview, and check that `/` returns 200 and a missing path returns 404. Turning it on also makes the `revalidate`/`dynamic`/`fetchCache` route exports build errors and keeps the previous route mounted on navigation (React `<Activity>`), so state like open dialogs survives a back-navigation.
+Before turning them back on (both flags, since `partialPrefetching` requires `cacheComponents`), run `bun run preview` on Linux or WSL, or deploy a preview, and check that `/` returns 200 and a missing path returns 404. Turning it on also makes the `revalidate`/`dynamic`/`fetchCache` route exports build errors and keeps the previous route mounted on navigation (React `<Activity>`), so state like open dialogs survives a back-navigation.
 
 On Cloudflare, durable cache needs the R2 binding (commented in `wrangler.jsonc` / `open-next.config.ts`); time-based and on-demand revalidation also need OpenNext's DO queue + tag cache.
 
 ## Environment
 
 - `process.env.X` is typed globally in `src/env.d.ts` — use it directly, no validation lib.
-- `SITE_URL` (in `wrangler.jsonc`, defaults to `http://localhost:3000`) feeds `metadataBase`, sitemap, and robots via `src/lib/constants.ts`. `src/env.d.ts` types it `string | undefined` on purpose: `cloudflare-env.d.ts` otherwise types it as the wrangler literal, and TS treats the `??` fallback as dead even though `pnpm dev` needs it.
-- Never put secrets in `wrangler.jsonc` (it's committed) — use the Cloudflare dashboard or `pnpm exec wrangler secret put`.
+- `SITE_URL` (in `wrangler.jsonc`, defaults to `http://localhost:3000`) feeds `metadataBase`, sitemap, and robots via `src/lib/constants.ts`. `src/env.d.ts` types it `string | undefined` on purpose: `cloudflare-env.d.ts` otherwise types it as the wrangler literal, and TS treats the `??` fallback as dead even though `bun run dev` needs it.
+- Never put secrets in `wrangler.jsonc` (it's committed) — use the Cloudflare dashboard or `bunx wrangler secret put`.
 
 ## Gotchas
 
-- **Use `pnpm`, never `npm`/`npx`/`yarn`** — `packageManager` + corepack pin the version, but not the tool choice.
+- **Use `bun`, never `npm`/`npx`/`yarn`**, and write `bun run <script>` in full. `bun test` and `bun build` are Bun's own test runner and bundler, not the `test` and `build` scripts, and they fail or do something else here.
 - **shadcn = Base UI, not Radix.** Imports differ from older examples and most components have no `asChild`. Check `src/components/ui/` before building custom UI.
 - **`form` has no Base UI port** — `shadcn add form` fails silently (it hard-depends on Radix). shadcn deprecated the `<Form>` wrapper for `<Field>` (`shadcn add field` has a Base UI port), but `Field` has no `FormField`-style auto-binding — wire each field yourself with `react-hook-form`'s `Controller` render prop (`field` spread onto the input, `fieldState.invalid`/`fieldState.error` into `Field`/`FieldError`) per `ui.shadcn.com/docs/forms/react-hook-form`.
 - **`useSearchParams()` needs a `<Suspense>` boundary**, or the production build fails.
 - **Never remove `tw-animate-css`** — shadcn animations depend on it. `cn` has to be 0.3.2 or newer: earlier releases treat `animate-in` as a Tailwind animation and drop it.
 - **Images on Cloudflare bill per call.** Static images: pre-generate webp at build time and use plain `<img srcset>`, not `next/image`. User uploads: enable the IMAGES binding in `wrangler.jsonc` + a Cache Rule on `/_next/image*` (Edge TTL 1y), or every cache miss re-bills.
-- **pnpm 11 config lives in `pnpm-workspace.yaml`** (`.npmrc` is auth/registry only). `allowBuilds` replaces the old `onlyBuiltDependencies`/`neverBuiltDependencies`/`ignoredBuiltDependencies` keys; env vars are `pnpm_config_*` not `npm_config_*`. Defaults `minimumReleaseAge` to 24h for supply-chain protection — keep that default; wait a day after a fresh publish before bumping, or add a targeted `minimumReleaseAgeExclude` entry if you truly need same-day.
-- **Direct deps are exact (`=x.y.z`).** `savePrefix: '='` in `pnpm-workspace.yaml` keeps `pnpm add` / `pnpm update` from writing carets. Name the version (`pnpm update next@16.3.6`). Transitives still follow their own ranges; the lockfile and the age delay are that gate. Don't put `^` back.
-- **pnpm version is pinned in `packageManager`** (`package.json`) — if `pnpm -v` differs, a standalone install is shadowing corepack's shim. (`pmOnFail: error` in `pnpm-workspace.yaml` turns that mismatch into a hard failure instead of a silent one — a team-wide behavior change, so ask before adding it, don't add it preemptively.)
+- **Package manager settings live in `bunfig.toml` and `package.json`.** `bunfig.toml` holds the one-day wait on new releases (`minimumReleaseAge`), exact versions, and the isolated linker, which keeps code from importing a package that `package.json` doesn't list. `trustedDependencies` in `package.json` is the full list of packages that may run install scripts, and setting it switches off Bun's built-in list. Keep the one-day wait; if you truly need a same-day release, add `name@version` to `minimumReleaseAgeExcludes`. `bunx` ignores the project's `bunfig.toml`, so `.mcp.json` passes `--minimum-release-age` itself.
+- **Direct deps are exact (`x.y.z`).** `exact = true` in `bunfig.toml` keeps `bun add` from writing carets. Name the version when you bump (`bun add next@16.5.1`). Transitives still follow their own ranges; the lockfile and the one-day wait are that gate. Don't put `^` back.
+- **Bun's version is pinned once, in `packageManager`** (`package.json`). CI and Cloudflare Workers Builds read it there, but Bun itself doesn't: an older local `bun` installs without a warning. If `bun -v` differs, run `bun upgrade`.
+- **Bun doesn't check `engines` and doesn't install before a script runs.** After a pull that changes `bun.lock`, run `bun install` yourself. `.nvmrc` is still needed, since CI and Workers Builds pick Node from it.
 - **`error.tsx` takes `retry`, not `reset`** (stable since 16.3). `retry()` re-fetches and re-renders the boundary's children, including failed Server Components; `reset()` only clears client error state and still exists for that narrow case.
 - **Next won't scaffold a root `CLAUDE.md`** while this `AGENTS.md` exists — that's why the project's own lives at `.claude/CLAUDE.md`. Deleting `AGENTS.md` makes `next dev` create both at the root.
 - **TypeScript is pinned to 6.x on purpose.** TS 7 is ~10x faster but `typescript-eslint` peers `<6.1.0` and crashes on it — TS 7 has no stable programmatic API until 7.1. Don't bump until typescript-eslint ships support.
-- **Two other majors are held back deliberately** — don't "fix" them with `pnpm update --latest`. `@types/node` tracks the runtime major (`.nvmrc` = 24), so v26 would typecheck against APIs Node 24 doesn't have. `jsdom` 30 needs Node `^24.15.0`, which `engineStrict: true` turns into a hard install failure — bump Node first, then jsdom.
+- **Two other majors are held back deliberately** — don't "fix" them with `bun update --latest`. `@types/node` tracks the runtime major (`.nvmrc` = 24), so v26 would typecheck against APIs Node 24 doesn't have. `jsdom` 30 needs Node `^24.15.0`, and Bun installs it on an older Node without complaint — bump Node first, then jsdom.
 
 ## shadcn workflow
 
-Style `base-nova` / `neutral` / Geist (`components.json`). Components install lazily — keep the style deps (`@base-ui/react`, `class-variance-authority`, `lucide-react`, `cn`, `tw-animate-css`, `shadcn`) even when none are installed. Inspect with `pnpm exec shadcn info` (project config + CSS vars); pull a component's docs into context with `pnpm exec shadcn docs <name>`.
+Style `base-nova` / `neutral` / Geist (`components.json`). Components install lazily — keep the style deps (`@base-ui/react`, `class-variance-authority`, `lucide-react`, `cn`, `tw-animate-css`, `shadcn`) even when none are installed. Inspect with `bunx shadcn info` (project config + CSS vars); pull a component's docs into context with `bunx shadcn docs <name>`.
 
-1. `pnpm ui:add <name>` adds, `pnpm ui:update <name...>` refreshes. These run the local `shadcn` (bump it in `package.json` to upgrade), never `pnpm dlx shadcn@latest`.
+1. `bun run ui:add <name>` adds, `bun run ui:update <name...>` refreshes. These run the local `shadcn` (bump it in `package.json` to upgrade), never `bunx shadcn@latest`.
 2. **Never `shadcn apply` or `shadcn add --all`** — `apply` rewrites files outside `ui/` with its own style and duplicates imports; `--all` installs the entire registry.
-3. `pnpm ui:diff` reports every installed item against the registry in one table (`= skip (identical)` vs `~ overwrite`). Inspect anything listed `overwrite` with `pnpm exec shadcn add <name> --diff`, and take the change only if the registry genuinely superseded yours. Two files always show `overwrite`: `src/lib/utils.ts` (Prettier writes `export { cn } from 'cn'`; the registry still has double quotes and a semicolon) and `src/hooks/use-mobile.ts` (registry still uses `useState` + setState-in-effect, which flashes and trips `react-hooks/set-state-in-effect`; ours is `useSyncExternalStore`). Don't take those unless the registry actually superseded the local version.
+3. `bun run ui:diff` reports every installed item against the registry in one table (`= skip (identical)` vs `~ overwrite`). Inspect anything listed `overwrite` with `bunx shadcn add <name> --diff`, and take the change only if the registry genuinely superseded yours. Two files always show `overwrite`: `src/lib/utils.ts` (Prettier writes `export { cn } from 'cn'`; the registry still has double quotes and a semicolon) and `src/hooks/use-mobile.ts` (registry still uses `useState` + setState-in-effect, which flashes and trips `react-hooks/set-state-in-effect`; ours is `useSyncExternalStore`). Don't take those unless the registry actually superseded the local version.
 4. **Never `shadcn diff`** — the CLI marks it `[DEPRECATED]` and it returns false negatives, reporting "No updates found" for files that `add --diff` shows real hunks for. `add --diff` with no arguments is no help either: it opens an interactive picker over the whole registry instead of your installed items.
-5. `utils` and `use-mobile` are registry _dependencies_ of other components — e.g. `pnpm ui:update sidebar` rewrites `src/hooks/use-mobile.ts`. Always `pnpm ui:diff` before and `git diff` after a refresh.
+5. `utils` and `use-mobile` are registry _dependencies_ of other components — e.g. `bun run ui:update sidebar` rewrites `src/hooks/use-mobile.ts`. Always `bun run ui:diff` before and `git diff` after a refresh.
 6. If `ui:update` skips more files than expected, `globals.css` is probably missing a theme token — shadcn silently strips classes that reference unknown `--*` vars. Check `shadcn info` for CSS vars, then regenerate a fresh reference via `shadcn init` in a scratch dir (check the current CLI flags first — historically it wanted the bare preset name, not the combined `base-nova` from `components.json`), diff `globals.css` against it, add the missing tokens, re-run.
 
 ## Conventions

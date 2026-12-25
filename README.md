@@ -27,6 +27,7 @@ A tailored Next.js starter for shipping fast with AI-ready defaults. Deploys to 
 
 **Tooling**
 
+- [Bun](https://bun.com/) — package manager and script runner
 - [Vitest](https://vitest.dev/) — unit + integration tests
 - [ESLint](https://eslint.org/) — Next + React hooks/Compiler, type-aware TS + [Prettier](https://prettier.io/)
 
@@ -48,38 +49,38 @@ A tailored Next.js starter for shipping fast with AI-ready defaults. Deploys to 
 
    Or use the **"Use this template"** button on GitHub.
 
-2. `corepack enable` (one-time, if not already enabled)
-3. `pnpm install` — pnpm 11 is pinned via `packageManager` in `package.json`; [corepack](https://nodejs.org/api/corepack.html) downloads the correct version automatically
+2. Install [Bun](https://bun.com/docs/installation) and [Node.js 24](https://nodejs.org/) if you don't have them. Bun installs packages and runs scripts, and Next.js itself runs on Node.
+3. `bun install`. The Bun version this repo expects is in `packageManager` in `package.json`; run `bun upgrade` if `bun -v` is older
 4. Create `.env.local` for any server-only keys your app needs
 5. Optionally create `.dev.vars` for [Cloudflare bindings](https://developers.cloudflare.com/workers/testing/local-development/#local-only-environment-variables) during local dev (Cloudflare only)
-6. `pnpm dev`
+6. `bun run dev`
 
 ---
 
 ## Scripts
 
-| Command             | Description                                          |
-| :------------------ | :--------------------------------------------------- |
-| `pnpm dev`          | Start development server                             |
-| `pnpm build`        | Production build (Next.js)                           |
-| `pnpm start`        | Start production server (Node.js)                    |
-| `pnpm preview`      | Build and preview on local Cloudflare Workers        |
-| `pnpm deploy`       | Build and deploy to Cloudflare Workers               |
-| `pnpm upload`       | Build and upload to Cloudflare Workers               |
-| `pnpm cf-typegen`   | Generate types from Cloudflare bindings              |
-| `pnpm lint`         | Run ESLint                                           |
-| `pnpm typecheck`    | TypeScript type checking                             |
-| `pnpm format`       | Format with Prettier                                 |
-| `pnpm format:check` | Check formatting with Prettier                       |
-| `pnpm test`         | Run all tests (Vitest)                               |
-| `pnpm check`        | Full check: typecheck + lint + format + test + build |
-| `pnpm ui:add`       | Add shadcn components on demand                      |
-| `pnpm ui:update`    | Regenerate named shadcn components                   |
-| `pnpm clean`        | Delete `.next`, `.open-next`, `node_modules`         |
-| `pnpm nuke`         | Clean + delete `pnpm-lock.yaml`                      |
+| Command                | Description                                          |
+| :--------------------- | :--------------------------------------------------- |
+| `bun run dev`          | Start development server                             |
+| `bun run build`        | Production build (Next.js)                           |
+| `bun run start`        | Start production server (Node.js)                    |
+| `bun run preview`      | Build and preview on local Cloudflare Workers        |
+| `bun run deploy`       | Build and deploy to Cloudflare Workers               |
+| `bun run upload`       | Build and upload to Cloudflare Workers               |
+| `bun run cf-typegen`   | Generate types from Cloudflare bindings              |
+| `bun run lint`         | Run ESLint                                           |
+| `bun run typecheck`    | TypeScript type checking                             |
+| `bun run format`       | Format with Prettier                                 |
+| `bun run format:check` | Check formatting with Prettier                       |
+| `bun run test`         | Run all tests (Vitest)                               |
+| `bun run check`        | Full check: typecheck + lint + format + test + build |
+| `bun run ui:add`       | Add shadcn components on demand                      |
+| `bun run ui:update`    | Regenerate named shadcn components                   |
+| `bun run clean`        | Delete `.next`, `.open-next`, `node_modules`         |
+| `bun run nuke`         | Clean + delete `bun.lock`                            |
 
 > [!TIP]
-> Run `pnpm check` before pushing to catch type errors, lint issues, formatting drift, test failures, and build errors in one shot.
+> Run `bun run check` before pushing to catch type errors, lint issues, formatting drift, test failures, and build errors in one shot.
 
 ---
 
@@ -105,10 +106,10 @@ No configuration needed — connect your GitHub repo on [Vercel](https://vercel.
 2. Connect your GitHub repo
 3. Set the build and deploy commands:
 
-   | Field          | Value                                    |
-   | :------------- | :--------------------------------------- |
-   | Build command  | `pnpm exec opennextjs-cloudflare build`  |
-   | Deploy command | `pnpm exec opennextjs-cloudflare deploy` |
+   | Field          | Value                               |
+   | :------------- | :---------------------------------- |
+   | Build command  | `bun run build:worker`              |
+   | Deploy command | `bunx opennextjs-cloudflare deploy` |
 
 4. Push to your branch to trigger the first build and deploy
 
@@ -117,8 +118,8 @@ No configuration needed — connect your GitHub repo on [Vercel](https://vercel.
 Alternatively, deploy directly from your machine:
 
 ```sh
-pnpm exec wrangler login
-pnpm deploy
+bunx wrangler login
+bun run deploy
 ```
 
 This creates the Worker on Cloudflare using the `name` field in `wrangler.jsonc`. You can then connect your Git repo in the dashboard under **Settings > Build** for CI/CD.
