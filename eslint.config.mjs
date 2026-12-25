@@ -118,7 +118,7 @@ export default defineConfig(
       },
     },
     rules: {
-      // Handled by prettier-plugin-tailwindcss
+      // Handled by `bun fmt`
       'better-tailwindcss/enforce-consistent-class-order': 'off',
       'better-tailwindcss/enforce-consistent-line-wrapping': 'off',
       'better-tailwindcss/no-unnecessary-whitespace': 'off',
