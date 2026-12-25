@@ -106,10 +106,10 @@ No configuration needed — connect your GitHub repo on [Vercel](https://vercel.
 2. Connect your GitHub repo
 3. Set the build and deploy commands:
 
-   | Field          | Value                               |
-   | :------------- | :---------------------------------- |
-   | Build command  | `bun run build:worker`              |
-   | Deploy command | `bunx opennextjs-cloudflare deploy` |
+   | Field          | Value                                            |
+   | :------------- | :----------------------------------------------- |
+   | Build command  | `bun run build:worker`                           |
+   | Deploy command | `bunx --no-install opennextjs-cloudflare deploy` |
 
 4. Push to your branch to trigger the first build and deploy
 
@@ -118,7 +118,7 @@ No configuration needed — connect your GitHub repo on [Vercel](https://vercel.
 Alternatively, deploy directly from your machine:
 
 ```sh
-bunx wrangler login
+bunx --no-install wrangler login
 bun run deploy
 ```
 
