@@ -12,7 +12,7 @@
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "bun lint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
     "clean": "node -e \"['.next','.open-next','node_modules'].forEach(p=>require('fs').rmSync(p,{recursive:true,force:true}))\"",

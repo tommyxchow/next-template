@@ -69,7 +69,7 @@ A tailored Next.js starter for shipping fast with AI-ready defaults. Deploys to 
 | `bun run upload`       | Build and upload to Cloudflare Workers               |
 | `bun run cf-typegen`   | Generate types from Cloudflare bindings              |
 | `bun run lint`         | Lint with `bun lint`                                 |
-| `bun run typecheck`    | TypeScript type checking                             |
+| `bun run typecheck`    | Type check with `bun check`                          |
 | `bun run format`       | Format with `bun fmt`                                |
 | `bun run format:check` | Check formatting with `bun fmt`                      |
 | `bun run test`         | Run all tests (Vitest)                               |
